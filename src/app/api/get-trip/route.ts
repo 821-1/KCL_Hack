@@ -16,6 +16,7 @@ export async function GET() {
       "kamiyamada_23_weekday",
       "usui_27_weekday",
       "limited_weekday",
+      "school_weekday",
     ];
     
 const promises = tableNames.map(async (tableName) => {

@@ -128,7 +128,13 @@ export default function MapPage() {
           let busMarker: maplibregl.Marker | null = null;
 
           const timer = setInterval(() => {
-            const now = new Date();
+            const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
+            const getSimulatedNow = (): Date => {
+              const now = new Date();
+              now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
+              return now;
+            };
+            const now = getSimulatedNow();
             const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();            
             // 運行時間外ならマーカーを削除
             if (currentSec < startSec || currentSec > endSec) {
@@ -201,14 +207,31 @@ export default function MapPage() {
               el.style.height = '40px';
               el.style.cursor = 'pointer';
 
-              const iconImg = document.createElement('img');
-              iconImg.src = isLimitedRoute ? '/limited_bus.png' : '/bus.png'; 
-              iconImg.style.width = '100%';
-              iconImg.style.height = '100%';
-              iconImg.style.objectFit = 'contain';
-              iconImg.style.filter = 'drop-shadow(0px 2px 4px rgba(0,0,0,0.4))';
+              const getBusIconSrc = (group: any, matchedRoute?: any): string => {
+                const routeIdStr = String(group?.route_id ?? matchedRoute?.route_name ?? "").toLowerCase();
+                if (routeIdStr.includes("limited")) {
+                  return "/limited_bus.png";
+                }
+                if (routeIdStr.includes("school")) {
+                  return "/school_bus.png";
+                }
+                return "/bus.png";
+              };
+
+              const parts = tripId.split("_");
+              const middleNum = parts.length > 1 ? Number(parts[1]) : null;
+              const matchedRoute = cachedForceData.find((r) => Number(r.id) === Number(middleNum));
+
+              const iconImg = document.createElement("img");
+              iconImg.src = getBusIconSrc(group, matchedRoute);
+              iconImg.alt = "バスアイコン";
+              iconImg.style.width = "100%";
+              iconImg.style.height = "100%";
+              iconImg.style.objectFit = "contain";
+              iconImg.style.filter = "drop-shadow(0px 2px 4px rgba(0,0,0,0.4))";
 
               el.appendChild(iconImg);
+
 
               el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -225,7 +248,7 @@ export default function MapPage() {
                   <div style="font-size: 12px; line-height: 1.4; max-width: 220px;">
                     <strong>運行バス情報</strong><br>
                     ${busNumber ? `<strong>行先番号:</strong> ${busNumber}<br>` : ""}
-                    ${lastStop ? `<strong>終点:</strong> ${lastStop}<br>` : ""}
+                    ${lastStop ? `<strong>行先:</strong> ${lastStop}<br>` : ""}
                     ${waypoints ? `<strong>経由地:</strong><br><div style="max-height: 50px; overflow-y: auto;">${String(waypoints).replace(/[,，]/g, "<br>")}</div>` : ""}
                   </div>
                 `;
@@ -259,7 +282,14 @@ export default function MapPage() {
 
   useEffect(() => {
     const clockTimer = setInterval(() => {
-      const now = new Date();
+      const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
+      const getSimulatedNow = (): Date => {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
+        return now;
+      };
+      const now = getSimulatedNow();
+//      const now = new Date();
       const h = String(now.getHours()).padStart(2, '0');
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
@@ -302,7 +332,7 @@ export default function MapPage() {
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
     const drawMultipleRoutes = async (routes: RouteData[]) => {
-      const LINE_COLORS = ["#3887be", "#9c27b0","#ffff00", "#4caf50", "#ff9800", "#00bcd4","#00ff00", "#ff5252"];
+      const LINE_COLORS = ["#00a708", "#1a7f9e","#b8791a", "#ca4f74", "#ff9800", "#c50000d3","#dcfa32", "#ff237f","#ce5bfc"];
       const tableColorMap: Record<string, string> = {};
       let colorIndex = 0;
 

@@ -17,6 +17,7 @@ export async function GET() {
       "okuma_12",
       "kamiyamada_23",
       "limited",
+      "school",
     ]; 
 
     const promises = tableNames.map(async (tableName) => {
