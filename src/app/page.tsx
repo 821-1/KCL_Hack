@@ -128,13 +128,14 @@ export default function MapPage() {
           let busMarker: maplibregl.Marker | null = null;
 
           const timer = setInterval(() => {
-//            const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
-            const getSimulatedNow = (): Date => {
+/*          const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
+//          const getSimulatedNow = (): Date => {
               const now = new Date();
-//              now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
+              now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
               return now;
             };
-            const now = getSimulatedNow();
+            const now = getSimulatedNow();*/
+            const now = new Date();
             const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();            
             // 運行時間外ならマーカーを削除
             if (currentSec < startSec || currentSec > endSec) {
@@ -282,13 +283,14 @@ export default function MapPage() {
 
   useEffect(() => {
     const clockTimer = setInterval(() => {
-//      const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
+/*      const TIME_OFFSET_HOURS = -12; // 確認したい時間差（例: 12時間前なら -12、30分前なら -0.5）
       const getSimulatedNow = (): Date => {
         const now = new Date();
-//        now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
+        now.setMinutes(now.getMinutes() + TIME_OFFSET_HOURS * 60);
         return now;
       };
-      const now = getSimulatedNow();
+      const now = getSimulatedNow();*/
+      const now = new Date();
       const h = String(now.getHours()).padStart(2, '0');
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = String(now.getSeconds()).padStart(2, '0');
